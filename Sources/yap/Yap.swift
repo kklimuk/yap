@@ -10,7 +10,6 @@ import ArgumentParser
             Listen.self,
             Dictate.self,
             ListenAndDictate.self,
-            MCP_Command.self,
         ],
         defaultSubcommand: Transcribe.self
     )

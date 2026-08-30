@@ -236,19 +236,3 @@ yap dictate
 # Dictate and save to a file
 yap dictate > notes.txt
 ```
-
-### MCP Server
-
-yap includes an [MCP](https://modelcontextprotocol.io) server that exposes a `transcribe` tool, allowing any MCP-compatible agent to transcribe audio and video files.
-
-#### Claude Code
-
-```bash
-claude mcp add yap -- yap mcp
-```
-
-#### Codex
-
-```bash
-codex mcp add yap -- yap mcp
-```

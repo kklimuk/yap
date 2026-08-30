@@ -15,7 +15,7 @@ Measurements below are from an Apple Silicon development build on 2026-08-29. Re
 | Default W8A16 model download payload | 10,566,106 bytes (10.1 MB) | sum of Git LFS object sizes for the selected segmenter, embedder, and PLDA directories |
 | 50,000-word merge runtime | 0.173 s test body (6.37 s including SwiftPM startup) | `swift test --skip-build --filter longRecording` |
 | 50,000-word merge peak RSS | 126,386,176 bytes (120.5 MiB, includes SwiftPM test runner) | `/usr/bin/time -l`, see command below |
-| release executable size | 10,908,016 bytes (10.4 MiB) | `stat -f %z .build/release/yap` |
+| release executable size | 6,345,424 bytes (6.1 MiB) | `stat -f %z .build/release/yap` |
 
 ```bash
 swift build -c release
