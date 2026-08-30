@@ -1,0 +1,132 @@
+{
+  "metadata" : {
+    "created" : "2026-08-30T04:18:16Z",
+    "duration" : 125.82,
+    "language" : "en-US",
+    "speakers" : [
+      "SPEAKER_00"
+    ]
+  },
+  "segments" : [
+    {
+      "end" : 125.82,
+      "id" : 1,
+      "speaker" : "SPEAKER_00",
+      "start" : 15,
+      "text" : "Old acquaintance be forgot and never brought to mind. Should old acquaintance be forgot on days of old lying signs? Oh, blind sign, my dear. We'll take a cup of kindness yet. And there's a hand, my trusty friend, and gives a hand... We'll take... Right, goodwillie, want... for old, like signs... For old line, my dear, for old line We'll take right, good willy one, for old line."
+    }
+  ],
+  "speaker_activity" : [
+    {
+      "end" : 11.477,
+      "speaker" : "SPEAKER_00",
+      "start" : 11.205
+    },
+    {
+      "end" : 12.733,
+      "speaker" : "SPEAKER_00",
+      "start" : 11.8
+    },
+    {
+      "end" : 17.199,
+      "speaker" : "SPEAKER_00",
+      "start" : 13.396
+    },
+    {
+      "end" : 19.321,
+      "speaker" : "SPEAKER_00",
+      "start" : 17.284
+    },
+    {
+      "end" : 25.467,
+      "speaker" : "SPEAKER_00",
+      "start" : 19.677
+    },
+    {
+      "end" : 31.885,
+      "speaker" : "SPEAKER_00",
+      "start" : 25.857
+    },
+    {
+      "end" : 38.014,
+      "speaker" : "SPEAKER_00",
+      "start" : 32.19
+    },
+    {
+      "end" : 50.713,
+      "speaker" : "SPEAKER_00",
+      "start" : 38.506
+    },
+    {
+      "end" : 53.107,
+      "speaker" : "SPEAKER_00",
+      "start" : 51.138
+    },
+    {
+      "end" : 54.177,
+      "speaker" : "SPEAKER_00",
+      "start" : 53.175
+    },
+    {
+      "end" : 57.301,
+      "speaker" : "SPEAKER_00",
+      "start" : 54.414
+    },
+    {
+      "end" : 63.633,
+      "speaker" : "SPEAKER_00",
+      "start" : 57.674
+    },
+    {
+      "end" : 65.756,
+      "speaker" : "SPEAKER_00",
+      "start" : 65.076
+    },
+    {
+      "end" : 76.061,
+      "speaker" : "SPEAKER_00",
+      "start" : 72.988
+    },
+    {
+      "end" : 82.733,
+      "speaker" : "SPEAKER_00",
+      "start" : 76.553
+    },
+    {
+      "end" : 88.625,
+      "speaker" : "SPEAKER_00",
+      "start" : 82.937
+    },
+    {
+      "end" : 90.934,
+      "speaker" : "SPEAKER_00",
+      "start" : 89.134
+    },
+    {
+      "end" : 95.144,
+      "speaker" : "SPEAKER_00",
+      "start" : 91.154
+    },
+    {
+      "end" : 101.392,
+      "speaker" : "SPEAKER_00",
+      "start" : 95.586
+    },
+    {
+      "end" : 114.397,
+      "speaker" : "SPEAKER_00",
+      "start" : 101.986
+    },
+    {
+      "end" : 121.053,
+      "speaker" : "SPEAKER_00",
+      "start" : 114.873
+    },
+    {
+      "end" : 127.589,
+      "speaker" : "SPEAKER_00",
+      "start" : 121.392
+    }
+  ],
+  "text" : "Old acquaintance be forgot and never brought to mind. Should old acquaintance be forgot on days of old lying signs? Oh, blind sign, my dear. We'll take a cup of kindness yet. And there's a hand, my trusty friend, and gives a hand... We'll take... Right, goodwillie, want... for old, like signs... For old line, my dear, for old line We'll take right, good willy one, for old line."
+}

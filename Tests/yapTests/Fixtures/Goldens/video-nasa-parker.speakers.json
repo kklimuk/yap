@@ -1,0 +1,55 @@
+{
+  "metadata" : {
+    "created" : "2026-08-30T04:18:41Z",
+    "duration" : 73.08,
+    "language" : "en-US",
+    "speakers" : [
+      "SPEAKER_00",
+      "SPEAKER_01"
+    ]
+  },
+  "segments" : [
+    {
+      "end" : 70.8,
+      "id" : 1,
+      "speaker" : "SPEAKER_00",
+      "start" : 0,
+      "text" : "So Parker's just released its 1st results from the 1st 2 orbits around the sun. We have some amazing science that we've seen for the 1st time. Hi, my name is Dr. Eric Christian, and I'm a senior research scientist in the heli physics division at NASA Goddard Space Flight Center. So this is really exciting new science that we're getting from Parker. There's the fact that the solar wind is not as steady as we thought it might be. They're strange twists in the magnetic field and pulses that happen in the solar wind that we just weren't expecting. We've seen things that we've only dreamed about from 93000000 miles away at Earth, only by going up close to where the action is. Can we really understand the sun? The sun has a constant solar wind, but also with that solar wind are storms, solar flares and coronal mass ejections, and the storms especially can do damage to technology in space. So we need to get to the point where we can predict space weather, the way meteorologists predict weather here on Earth. Parker is doing the basic science that'll let us"
+    },
+    {
+      "end" : 73.08,
+      "id" : 2,
+      "speaker" : "SPEAKER_01",
+      "start" : 70.8,
+      "text" : "predict solar storms in the future."
+    }
+  ],
+  "speaker_activity" : [
+    {
+      "end" : 33.65,
+      "speaker" : "SPEAKER_00",
+      "start" : 0
+    },
+    {
+      "end" : 41.07,
+      "speaker" : "SPEAKER_00",
+      "start" : 34.16
+    },
+    {
+      "end" : 67.25,
+      "speaker" : "SPEAKER_00",
+      "start" : 41.579
+    },
+    {
+      "end" : 70.985,
+      "speaker" : "SPEAKER_00",
+      "start" : 67.81
+    },
+    {
+      "end" : 73.226,
+      "speaker" : "SPEAKER_01",
+      "start" : 70
+    }
+  ],
+  "text" : "So Parker's just released its 1st results from the 1st 2 orbits around the sun. We have some amazing science that we've seen for the 1st time. Hi, my name is Dr. Eric Christian, and I'm a senior research scientist in the heli physics division at NASA Goddard Space Flight Center. So this is really exciting new science that we're getting from Parker. There's the fact that the solar wind is not as steady as we thought it might be. They're strange twists in the magnetic field and pulses that happen in the solar wind that we just weren't expecting. We've seen things that we've only dreamed about from 93000000 miles away at Earth, only by going up close to where the action is. Can we really understand the sun? The sun has a constant solar wind, but also with that solar wind are storms, solar flares and coronal mass ejections, and the storms especially can do damage to technology in space. So we need to get to the point where we can predict space weather, the way meteorologists predict weather here on Earth. Parker is doing the basic science that'll let us predict solar storms in the future."
+}

@@ -41,15 +41,21 @@ import Speech
     ) var wordTimestamps: Bool = false
 
     @Flag(
-        help: "Attribute subtitle cues to anonymous speakers using on-device SpeakerKit diarization."
-    ) var speakers: Bool = false
+        inversion: .prefixedNo,
+        help: "Attribute file transcripts to anonymous speakers using bundled on-device models."
+    ) var speakers: Bool = true
 
     @Option(
-        help: "Local SpeakerKit model directory. When provided, model downloading is disabled.",
+        help: "Override the bundled SpeakerKit model directory.",
         transform: URL.init(fileURLWithPath:)
     ) var speakerModels: URL?
 
     mutating func run() async throws {
+        try Self.validateOptions(
+            maxLength: maxLength,
+            speakers: speakers,
+            speakerModels: speakerModels
+        )
         guard FileManager.default.fileExists(atPath: inputFile.path) else {
             throw ValidationError("File not found: \(inputFile.path)")
         }
@@ -153,7 +159,7 @@ import Speech
         let output: String
         if speakers {
             let fallback = outputFormat.text(for: transcript, maxLength: maxLength, locale: locale, wordTimestamps: wordTimestamps)
-            output = await SpeakerDiarization.failingSoftly(
+            output = try await SpeakerDiarization.failingSoftly(
                 fallback: fallback,
                 warning: Self.warnAboutDiarizationFailure
             ) {
@@ -161,18 +167,26 @@ import Speech
                     for: audioFile,
                     modelDirectory: speakerModels
                 )
+                guard !intervals.isEmpty else {
+                    throw SpeakerDiarization.DiarizationError.noUsableIntervals
+                }
                 let segments = SpeakerDiarization.merge(
                     words: transcript.diarizationWords(),
                     intervals: intervals,
                     maxLength: maxLength,
                     includeWordTimestamps: wordTimestamps
                 )
+                if segments.isEmpty,
+                   !String(transcript.characters).trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    throw SpeakerDiarization.DiarizationError.noUsableIntervals
+                }
                 return segments.isEmpty
                     ? fallback
                     : outputFormat.formatSegments(
                         segments,
                         locale: locale,
-                        documentText: String(transcript.characters)
+                        documentText: String(transcript.characters),
+                        speakerActivity: intervals
                     )
             }
         } else {
@@ -192,14 +206,32 @@ import Speech
         }
     }
 
+    static func validateOptions(maxLength: Int, speakers: Bool, speakerModels: URL?) throws {
+        guard maxLength > 0 else {
+            throw ValidationError("--max-length must be greater than zero.")
+        }
+        if !speakers, speakerModels != nil {
+            throw ValidationError("--speaker-models cannot be used with --no-speakers.")
+        }
+    }
+
     private static func warnAboutDiarizationFailure(_ error: Swift.Error) {
-        // Error descriptions from model loaders can contain large responses.
-        // Bound diagnostic process output by total UTF-8 bytes, not line length.
+        FileHandle.standardError.write(Data(diarizationWarning(for: error).utf8))
+    }
+
+    static func diarizationWarning(for error: Swift.Error) -> String {
         let prefix = "warning: speaker diarization failed; emitting transcript without speaker labels: "
         let byteLimit = 8_192
         let available = max(0, byteLimit - prefix.utf8.count - 1)
-        let description = String(decoding: error.localizedDescription.utf8.prefix(available), as: UTF8.self)
-        FileHandle.standardError.write(Data((prefix + description + "\n").utf8))
+        let sanitized = error.localizedDescription.unicodeScalars.map { scalar in
+            CharacterSet.controlCharacters.contains(scalar) ? "�" : String(scalar)
+        }.joined()
+        var descriptionBytes = Array(sanitized.utf8.prefix(available))
+        while String(bytes: descriptionBytes, encoding: .utf8) == nil {
+            descriptionBytes.removeLast()
+        }
+        let description = String(decoding: descriptionBytes, as: UTF8.self)
+        return prefix + description + "\n"
     }
 }
 

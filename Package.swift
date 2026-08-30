@@ -21,7 +21,8 @@ let package = Package(
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
                 .product(name: "Noora", package: "Noora"),
                 .product(name: "SpeakerKit", package: "argmax-oss-swift"),
-            ]
+            ],
+            resources: [.copy("Resources/SpeakerModels")]
         ),
         .testTarget(
             name: "yapTests",

@@ -9,24 +9,24 @@ jobs:
   release:
     runs-on: macos-26
     steps:
-      - uses: actions/checkout@v3
-      - name: Build
-        run: swift build -c release --arch arm64 --arch x86_64 --product yap
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Build arm64
+        run: swift build -c release --arch arm64 --scratch-path .build/release-arm64 --product yap
+      - name: Build x86_64
+        run: swift build -c release --arch x86_64 --scratch-path .build/release-x86_64 --product yap
+      - name: Assemble universal release
+        run: |
+          mkdir dist
+          lipo -create \
+            .build/release-arm64/arm64-apple-macosx/release/yap \
+            .build/release-x86_64/x86_64-apple-macosx/release/yap \
+            -output dist/yap
+          cp -R .build/release-arm64/arm64-apple-macosx/release/yap_yap.bundle dist/
       - name: Compress
-        run: tar -czf yap-${{ github.ref_name }}.tar.gz -C .build/apple/Products/Release yap
+        run: tar -czf yap-${{ github.ref_name }}.tar.gz -C dist yap yap_yap.bundle
+      - name: Checksum
+        run: shasum -a 256 yap-${{ github.ref_name }}.tar.gz > yap-${{ github.ref_name }}.tar.gz.sha256
       - name: Release
-        run: gh release create ${{ github.ref_name }} yap-${{ github.ref_name }}.tar.gz
+        run: gh release create ${{ github.ref_name }} yap-${{ github.ref_name }}.tar.gz yap-${{ github.ref_name }}.tar.gz.sha256
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  homebrew:
-    needs: release
-    name: Bump Homebrew formula
-    runs-on: ubuntu-latest
-    environment: Env
-    steps:
-      - uses: mislav/bump-homebrew-formula-action@v3
-        with:
-          homebrew-tap: finnvoor/homebrew-tools
-          download-url: https://github.com/finnvoor/yap/releases/download/${{ github.ref_name }}/yap-${{ github.ref_name }}.tar.gz
-        env:
-          COMMITTER_TOKEN: ${{ secrets.COMMITTER_TOKEN }}

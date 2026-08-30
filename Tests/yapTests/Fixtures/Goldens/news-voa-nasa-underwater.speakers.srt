@@ -1,0 +1,247 @@
+1
+00:00:00,660 --> 00:00:03,960
+Speaker 1: Helped by professional divers,
+
+2
+00:00:03,960 --> 00:00:06,419
+Speaker 1: astronauts go underwater to simulate
+
+3
+00:00:06,419 --> 00:00:09,480
+Speaker 1: the effect of microgravity working in
+
+4
+00:00:09,480 --> 00:00:12,119
+Speaker 1: and around space station mockups.
+
+5
+00:00:12,179 --> 00:00:14,400
+Speaker 1: On this day, however, the neutral
+
+6
+00:00:14,400 --> 00:00:16,679
+Speaker 1: buoyancy laboratory pool is being used
+
+7
+00:00:16,679 --> 00:00:19,739
+Speaker 1: to test devices, 25 college student
+
+8
+00:00:19,739 --> 00:00:22,260
+Speaker 1: teams have designed and built for use
+
+9
+00:00:22,260 --> 00:00:23,579
+Speaker 1: on an asteroid.
+
+10
+00:00:23,699 --> 00:00:25,980
+Speaker 2: The asteroid redirect mission is
+
+11
+00:00:25,980 --> 00:00:28,199
+Speaker 2: looking for solutions to how the crew
+
+12
+00:00:28,199 --> 00:00:29,879
+Speaker 2: members might collect samples on an
+
+13
+00:00:29,879 --> 00:00:30,420
+Speaker 2: asteroid.
+
+14
+00:00:30,480 --> 00:00:33,240
+Speaker 1: NASA plans to send an unmanned
+
+15
+00:00:33,240 --> 00:00:35,280
+Speaker 1: spacecraft to an asteroid in September
+
+16
+00:00:35,280 --> 00:00:38,100
+Speaker 1: with astronaut missions planned for
+
+17
+00:00:38,100 --> 00:00:41,640
+Speaker 1: some time after 2020 using the Orion
+
+18
+00:00:41,640 --> 00:00:43,979
+Speaker 1: spacecraft, a model of which is in the
+
+19
+00:00:43,979 --> 00:00:46,200
+Speaker 1: Johnson Space Center training facility.
+
+20
+00:00:46,679 --> 00:00:49,380
+Speaker 1: While student team members from West
+
+21
+00:00:49,380 --> 00:00:51,600
+Speaker 1: Virginia University watch on control
+
+22
+00:00:51,600 --> 00:00:54,299
+Speaker 1: room monitors, professional divers,
+
+23
+00:00:54,299 --> 00:00:55,140
+Speaker 1: test their device.
+
+24
+00:00:55,320 --> 00:00:56,579
+Speaker 1: The
+
+25
+00:00:56,579 --> 00:01:00,960
+Speaker 3: only reference is the diver's non-
+
+26
+00:01:00,119 --> 00:01:02,399
+Speaker 3: dominant hand should be grasping the
+
+27
+00:01:02,399 --> 00:01:03,359
+Speaker 3: handle on the side of it.
+
+28
+00:01:03,420 --> 00:01:05,459
+Speaker 3: When astronauts visit an asteroid for
+
+29
+00:01:05,459 --> 00:01:08,040
+Speaker 3: the asteroid redirect mission, they
+
+30
+00:01:08,040 --> 00:01:10,319
+Speaker 3: need a tool out on the asteroid that
+
+31
+00:01:10,319 --> 00:01:12,359
+Speaker 3: can anchor to hook their tools to.
+
+32
+00:01:12,420 --> 00:01:15,359
+Speaker 3: So we chose that design challenge.
+
+33
+00:01:19,739 --> 00:01:22,799
+Speaker 1: Using criteria issued by the Space
+
+34
+00:01:22,799 --> 00:01:24,959
+Speaker 1: Agency, the students designed this 2
+
+35
+00:01:24,959 --> 00:01:28,079
+Speaker 1: auger drilling device and built it
+
+36
+00:01:28,079 --> 00:01:30,359
+Speaker 1: using parts that are often used in West
+
+37
+00:01:30,359 --> 00:01:31,500
+Speaker 1: Virginia mines.
+
+38
+00:01:31,620 --> 00:01:33,599
+Speaker 4: This is all student driven.
+
+39
+00:01:33,659 --> 00:01:34,980
+Speaker 4: I was just a faculty advisor and
+
+40
+00:01:34,980 --> 00:01:36,719
+Speaker 4: mentored them and drove them to deliver
+
+41
+00:01:36,719 --> 00:01:38,219
+Speaker 4: a product on time so they could be down
+
+42
+00:01:38,219 --> 00:01:38,400
+Speaker 4: here.
+
+43
+00:01:38,459 --> 00:01:39,540
+Speaker 4: Their
+
+44
+00:01:39,540 --> 00:01:40,920
+Speaker 1: device worked even better than
+
+45
+00:01:40,920 --> 00:01:41,280
+Speaker 1: expected.
+
+46
+00:01:41,400 --> 00:01:42,239
+Speaker 1: It
+
+47
+00:01:42,239 --> 00:01:42,719
+Speaker 4: was exceptional.
+
+48
+00:01:42,780 --> 00:01:44,519
+Speaker 4: I think the team did a fantastic job.
+
+49
+00:01:44,640 --> 00:01:47,159
+Speaker 1: Examining the devices and tools
+
+50
+00:01:47,159 --> 00:01:48,540
+Speaker 1: students tested here.
+
+51
+00:01:48,599 --> 00:01:51,180
+Speaker 1: Dixon says NASA can develop what
+
+52
+00:01:51,180 --> 00:01:52,920
+Speaker 1: astronauts need for their missions.
+
+53
+00:01:52,980 --> 00:01:54,120
+Speaker 1: We
+
+54
+00:01:54,120 --> 00:01:56,280
+Speaker 2: can take components of different tools,
+
+55
+00:01:56,280 --> 00:01:57,900
+Speaker 2: concepts that the student teams have
+
+56
+00:01:57,900 --> 00:01:59,700
+Speaker 2: come up with and put them together in
+
+57
+00:01:59,700 --> 00:02:01,799
+Speaker 2: our conceptualization of that tool.
+
+58
+00:02:01,859 --> 00:02:04,379
+Speaker 1: And she says, encouraging students
+
+59
+00:02:04,379 --> 00:02:07,260
+Speaker 1: interested in space exploration helps
+
+60
+00:02:07,260 --> 00:02:09,479
+Speaker 1: NASA build a workforce for the future.
+
+61
+00:02:09,539 --> 00:02:10,740
+Speaker 1: Greg
+
+62
+00:02:10,740 --> 00:02:12,960
+Speaker 5: Flakus, VOA News, Houston.

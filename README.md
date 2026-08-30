@@ -7,7 +7,7 @@ A CLI for on-device speech transcription using [Speech.framework](https://develo
 ### Usage
 
 ```
-USAGE: yap transcribe [--locale <locale>] [--censor] <input-file> [--txt] [--srt] [--vtt] [--json] [--output-file <output-file>] [--max-length <max-length>] [--word-timestamps] [--speakers] [--speaker-models <speaker-models>]
+USAGE: yap transcribe [<options>] <input-file>
 
 ARGUMENTS:
   <input-file>            Path to an audio or video file to transcribe.
@@ -23,26 +23,21 @@ OPTIONS:
   -m, --max-length <max-length>
                           Maximum sentence length in characters. (default: 40)
   --word-timestamps       Include word-level timestamps in JSON output.
-  --speakers              Attribute cues to anonymous speakers using on-device
-                          SpeakerKit diarization.
+  --speakers/--no-speakers
+                          Attribute file transcripts to anonymous speakers using
+                          bundled on-device models. (default: --speakers)
   --speaker-models <speaker-models>
-                          Local SpeakerKit model directory. When provided,
-                          model downloading is disabled.
+                          Override the bundled SpeakerKit model directory.
   -h, --help              Show help information.
 ```
 
 ### Installation
 
-#### Homebrew
+Download the universal archive and matching SHA-256 file from this fork's GitHub Releases page. Keep `yap_yap.bundle` next to the `yap` executable; it contains the offline speaker models.
 
 ```bash
-brew install yap
-```
-
-#### Mint
-
-```bash
-mint install finnvoor/yap
+shasum -a 256 -c yap-<version>.tar.gz.sha256
+tar -xzf yap-<version>.tar.gz
 ```
 
 ### Examples
@@ -79,16 +74,19 @@ yap video.mp4 --json --word-timestamps -o transcript.json
 
 ### Speaker-attributed transcripts
 
-Add `--speakers` to file transcription to run [Argmax SpeakerKit](https://github.com/argmaxinc/argmax-oss-swift) diarization after Apple Speech transcription:
+File transcription runs [Argmax SpeakerKit](https://github.com/argmaxinc/argmax-oss-swift) diarization after Apple Speech transcription by default. Use `--no-speakers` for YAP's original unlabeled output:
 
 ```bash
-yap transcribe meeting.mov --speakers --vtt -o meeting.vtt
-yap transcribe meeting.m4a --speakers --speaker-models ./models/speakerkit-coreml --json
+yap transcribe meeting.mov --vtt -o meeting.vtt
+yap transcribe meeting.m4a --speaker-models ./models/speakerkit-coreml --json
+yap transcribe meeting.m4a --no-speakers --txt
 ```
 
-Apple Speech remains the transcription engine and supplies every word and timestamp. SpeakerKit only identifies anonymous activity intervals. Labels are stable only within one input file and are never interpreted as names. Overlapping SpeakerKit activity is retained in WebVTT and JSON.
+Apple Speech remains the transcription engine and supplies every word and timestamp. SpeakerKit only identifies anonymous activity intervals. Labels are stable only within one input file and are never interpreted as names. Each recognized word is attributed to its single greatest-overlap speaker; words outside all activity remain present and unlabeled. JSON's additive `speaker_activity` field preserves SpeakerKit's potentially overlapping intervals without pretending that multiple people said the same recognized word.
 
-Without `--speaker-models`, SpeakerKit may download its default models on first use. Supplying the option disables acquisition entirely, allowing a caller such as Sageling to install a pinned, checksum-verified model directory beforehand. If diarization or model loading fails after transcription, YAP warns on stderr, emits the ordinary unlabeled transcript, and exits successfully.
+WebVTT and SRT retain subtitle-sized cues. Plain text and JSON instead combine consecutive cues from the same speaker into turns, which is more convenient for language-model input while still preserving speaker changes, timings, and optional JSON word timestamps.
+
+The release archive bundles pinned SpeakerKit models and performs no model download at inference time. `--speaker-models` allows an explicitly managed model directory to override that bundle. If diarization or model loading fails after transcription, YAP warns on stderr, emits the ordinary unlabeled transcript, and exits successfully. Files longer than one hour take that same fail-soft path to keep diarization memory bounded.
 
 Output examples:
 
@@ -124,6 +122,10 @@ WEBVTT
   "segments": [
     { "start": 0.4, "end": 2.1, "speaker": "SPEAKER_00", "text": "Good morning." },
     { "start": 2.3, "end": 3.8, "speaker": "SPEAKER_01", "text": "Let’s begin." }
+  ],
+  "speaker_activity": [
+    { "start": 0.3, "end": 2.2, "speaker": "SPEAKER_00" },
+    { "start": 2.0, "end": 4.0, "speaker": "SPEAKER_01" }
   ]
 }
 ```

@@ -15,25 +15,44 @@ enum SpeakerDiarization {
     }
 
     struct Word: Sendable {
-        let text: String
+        var text: String
         let timeRange: CMTimeRange
     }
 
     private struct AssignedWord {
         let word: Word
-        let interval: Interval
-        let overlap: TimeInterval
+        let speakerID: Int?
     }
 
     static let meaningfulPause: TimeInterval = 0.8
+    static let maximumDuration: TimeInterval = 60 * 60
+
+    enum DiarizationError: LocalizedError {
+        case bundledModelsMissing
+        case durationLimitExceeded(TimeInterval)
+        case noUsableIntervals
+
+        var errorDescription: String? {
+            switch self {
+            case .bundledModelsMissing:
+                "Bundled SpeakerKit models are missing."
+            case let .durationLimitExceeded(duration):
+                "Audio duration \(duration.isFinite ? "\(Int(duration.rounded())) seconds" : "is invalid"); speaker diarization is limited to \(Int(SpeakerDiarization.maximumDuration)) seconds."
+            case .noUsableIntervals:
+                "SpeakerKit returned no usable speaker intervals."
+            }
+        }
+    }
 
     @MainActor static func failingSoftly<Value>(
         fallback: Value,
         warning: (any Error) -> Void,
         operation: () async throws -> Value
-    ) async -> Value {
+    ) async throws -> Value {
         do {
             return try await operation()
+        } catch is CancellationError {
+            throw CancellationError()
         } catch {
             warning(error)
             return fallback
@@ -44,113 +63,162 @@ enum SpeakerDiarization {
         for audioFile: AVAudioFile,
         modelDirectory: URL?
     ) async throws -> [Interval] {
+        let duration = Double(audioFile.length) / audioFile.processingFormat.sampleRate
+        try validate(duration: duration)
+        let bundledModels = Bundle.module.url(
+            forResource: "SpeakerModels",
+            withExtension: nil
+        )
+        guard let resolvedModels = modelDirectory ?? bundledModels else {
+            throw DiarizationError.bundledModelsMissing
+        }
         let samples = try readMono16kSamples(from: audioFile)
         let config = PyannoteConfig(
-            modelFolder: modelDirectory?.path,
-            download: modelDirectory == nil,
+            modelFolder: resolvedModels.path,
+            download: false,
             verbose: false
         )
         let speakerKit = try await SpeakerKit(config)
-        defer { Task { await speakerKit.unloadModels() } }
-        let result = try await speakerKit.diarize(
-            audioArray: samples,
-            options: PyannoteDiarizationOptions(useExclusiveReconciliation: false)
-        )
-        return result.segments.compactMap { segment in
+        let result: DiarizationResult
+        do {
+            result = try await speakerKit.diarize(
+                audioArray: samples,
+                options: PyannoteDiarizationOptions(useExclusiveReconciliation: false)
+            )
+            await speakerKit.unloadModels()
+        } catch {
+            await speakerKit.unloadModels()
+            throw error
+        }
+        let rawIntervals = result.segments.compactMap { segment -> Interval? in
             guard let speakerID = segment.speaker.speakerId else { return nil }
+            let start = max(0, TimeInterval(segment.startTime))
+            let end = min(duration, TimeInterval(segment.endTime))
+            guard end > start else { return nil }
             return Interval(
                 speakerID: speakerID,
-                start: TimeInterval(segment.startTime),
-                end: TimeInterval(segment.endTime)
+                start: start,
+                end: end
+            )
+        }
+        return normalizeSpeakerIDs(rawIntervals)
+    }
+
+    static func validate(duration: TimeInterval) throws {
+        guard duration.isFinite, duration >= 0, duration <= maximumDuration else {
+            throw DiarizationError.durationLimitExceeded(duration)
+        }
+    }
+
+    static func normalizeSpeakerIDs(_ intervals: [Interval]) -> [Interval] {
+        let sorted = intervals.sorted {
+            if $0.start == $1.start { return $0.speakerID < $1.speakerID }
+            return $0.start < $1.start
+        }
+        var normalizedIDs: [Int: Int] = [:]
+        return sorted.map { interval in
+            let normalizedID = normalizedIDs[interval.speakerID] ?? normalizedIDs.count
+            normalizedIDs[interval.speakerID] = normalizedID
+            return Interval(
+                speakerID: normalizedID,
+                start: interval.start,
+                end: interval.end
             )
         }
     }
 
-    /// Assigns every recognized word to the greatest-overlap interval for each
-    /// active speaker. Keeping one winner *per speaker* is important: when the
-    /// diarizer reports simultaneous activity, both speaker tracks survive as
-    /// overlapping cues instead of being made artificially exclusive.
+    /// Assign each recognized word to one greatest-overlap speaker interval.
+    /// Raw overlapping activity is preserved separately in JSON; duplicating
+    /// Apple's single recognized word stream would fabricate repeated speech.
     static func merge(
         words: [Word],
         intervals: [Interval],
         maxLength: Int,
         includeWordTimestamps: Bool = true
     ) -> [OutputFormat.Segment] {
-        var assigned: [AssignedWord] = []
-        for word in words {
+        let sortedWords = words.sorted { $0.timeRange.start < $1.timeRange.start }
+        let sortedIntervals = intervals.sorted {
+            if $0.start == $1.start { return $0.speakerID < $1.speakerID }
+            return $0.start < $1.start
+        }
+        var active: [Interval] = []
+        var intervalIndex = 0
+        let assigned = sortedWords.map { word -> AssignedWord in
             let start = word.timeRange.start.seconds
             let end = word.timeRange.end.seconds
-            let overlaps = intervals.compactMap { interval -> AssignedWord? in
-                let overlap = max(0, min(end, interval.end) - max(start, interval.start))
-                guard overlap > 0 else { return nil }
-                return AssignedWord(word: word, interval: interval, overlap: overlap)
+            active.removeAll { $0.end <= start }
+            while intervalIndex < sortedIntervals.count, sortedIntervals[intervalIndex].start < end {
+                let interval = sortedIntervals[intervalIndex]
+                if interval.end > start { active.append(interval) }
+                intervalIndex += 1
             }
-            let bySpeaker = Dictionary(grouping: overlaps, by: { $0.interval.speakerID })
-            for speakerID in bySpeaker.keys.sorted() {
-                guard let winner = bySpeaker[speakerID]?.max(by: {
-                    if $0.overlap == $1.overlap { return $0.interval.start > $1.interval.start }
-                    return $0.overlap < $1.overlap
-                }) else { continue }
-                assigned.append(winner)
+            let winner = active.max { lhs, rhs in
+                let lhsOverlap = min(end, lhs.end) - max(start, lhs.start)
+                let rhsOverlap = min(end, rhs.end) - max(start, rhs.start)
+                if lhsOverlap == rhsOverlap {
+                    if lhs.start == rhs.start { return lhs.speakerID > rhs.speakerID }
+                    return lhs.start > rhs.start
+                }
+                return lhsOverlap < rhsOverlap
             }
+            return AssignedWord(word: word, speakerID: winner?.speakerID)
         }
 
-        let tracks = Dictionary(grouping: assigned, by: { $0.interval.speakerID })
         var cues: [OutputFormat.Segment] = []
-        for speakerID in tracks.keys.sorted() {
-            let track = tracks[speakerID]!.sorted {
-                $0.word.timeRange.start.seconds < $1.word.timeRange.start.seconds
+        var group: [AssignedWord] = []
+        var groupLength = 0
+        func flush() {
+            guard let first = group.first, let last = group.last else { return }
+            defer {
+                group.removeAll(keepingCapacity: true)
+                groupLength = 0
             }
-            var group: [AssignedWord] = []
-            func flush() {
-                guard let first = group.first, let last = group.last else { return }
-                let text = group.map(\.word.text).joined()
-                    .trimmingCharacters(in: .whitespacesAndNewlines)
-                guard !text.isEmpty else { group.removeAll(keepingCapacity: true); return }
-                let start = max(first.word.timeRange.start.seconds, first.interval.start)
-                let end = min(last.word.timeRange.end.seconds, last.interval.end)
-                cues.append(.init(
+            let text = group.map(\.word.text).joined()
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !text.isEmpty else { return }
+            cues.append(
+                .init(
                     timeRange: CMTimeRange(
-                        start: CMTime(seconds: start, preferredTimescale: 1_000),
-                        end: CMTime(seconds: max(start, end), preferredTimescale: 1_000)
+                        start: first.word.timeRange.start,
+                        end: max(first.word.timeRange.start, last.word.timeRange.end)
                     ),
                     text: text,
-                    speaker: rawLabel(speakerID),
+                    speaker: first.speakerID.map(rawLabel),
                     words: includeWordTimestamps
-                        ? group.map { ($0.word.text.trimmingCharacters(in: .whitespacesAndNewlines), $0.word.timeRange) }
+                        ? group.map {
+                            (
+                                $0.word.text.trimmingCharacters(in: .whitespacesAndNewlines),
+                                $0.word.timeRange
+                            )
+                        }
                         : nil
                 ))
-                group.removeAll(keepingCapacity: true)
-            }
+        }
 
-            for item in track {
-                if let previous = group.last {
-                    let gap = item.word.timeRange.start.seconds - previous.word.timeRange.end.seconds
-                    let candidateLength = group.reduce(0) { $0 + $1.word.text.count } + item.word.text.count
-                    let sentenceEnded = previous.word.text.trimmingCharacters(in: .whitespacesAndNewlines)
-                        .last.map { ".!?".contains($0) } ?? false
-                    if item.interval != previous.interval
-                        || gap > meaningfulPause
-                        || candidateLength > maxLength
-                        || sentenceEnded {
-                        flush()
-                    }
+        for item in assigned {
+            if let previous = group.last {
+                let gap = item.word.timeRange.start.seconds - previous.word.timeRange.end.seconds
+                let sentenceEnded = previous.word.text.trimmingCharacters(in: .whitespacesAndNewlines)
+                    .last.map { ".!?".contains($0) } ?? false
+                if item.speakerID != previous.speakerID
+                    || gap > meaningfulPause
+                    || groupLength + item.word.text.count > maxLength
+                    || sentenceEnded
+                {
+                    flush()
                 }
-                group.append(item)
             }
-            flush()
+            group.append(item)
+            groupLength += item.word.text.count
         }
-        return cues.sorted {
-            if $0.timeRange.start == $1.timeRange.start {
-                return ($0.speaker ?? "") < ($1.speaker ?? "")
-            }
-            return $0.timeRange.start < $1.timeRange.start
-        }
+        flush()
+        return cues
     }
 
     static func displayLabel(_ rawLabel: String) -> String {
         guard rawLabel.hasPrefix("SPEAKER_"),
-              let id = Int(rawLabel.dropFirst("SPEAKER_".count)) else { return rawLabel }
+            let id = Int(rawLabel.dropFirst("SPEAKER_".count))
+        else { return rawLabel }
         return "Speaker \(id + 1)"
     }
 
@@ -173,35 +241,43 @@ enum SpeakerDiarization {
         }
 
         let sampleRate = 16_000.0
-        guard let format = AVAudioFormat(
-            commonFormat: .pcmFormatFloat32,
-            sampleRate: sampleRate,
-            channels: 1,
-            interleaved: false
-        ), let converter = AVAudioConverter(from: file.processingFormat, to: format) else {
+        guard
+            let format = AVAudioFormat(
+                commonFormat: .pcmFormatFloat32,
+                sampleRate: sampleRate,
+                channels: 1,
+                interleaved: false
+            ), let converter = AVAudioConverter(from: file.processingFormat, to: format)
+        else {
             throw TranscriptionError.audioConversionFailed
         }
 
         file.framePosition = 0
-        let estimated = Int(ceil(Double(file.length) * sampleRate / file.processingFormat.sampleRate))
+        let estimated = Int(
+            ceil(Double(file.length) * sampleRate / file.processingFormat.sampleRate))
         var samples: [Float] = []
         samples.reserveCapacity(estimated)
         let outputCapacity: AVAudioFrameCount = 16_384
         var reachedEOF = false
         let conversionState = ConversionState()
         while !reachedEOF {
-            guard let output = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: outputCapacity) else {
+            guard let output = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: outputCapacity)
+            else {
                 throw TranscriptionError.audioConversionFailed
             }
             var conversionError: NSError?
-            let status = converter.convert(to: output, error: &conversionError) { requested, status in
+            let status = converter.convert(to: output, error: &conversionError) {
+                requested, status in
                 let remaining = max(0, file.length - file.framePosition)
                 guard remaining > 0 else {
                     status.pointee = .endOfStream
                     return nil
                 }
                 let count = AVAudioFrameCount(min(AVAudioFramePosition(requested), remaining))
-                guard let input = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: count) else {
+                guard
+                    let input = AVAudioPCMBuffer(
+                        pcmFormat: file.processingFormat, frameCapacity: count)
+                else {
                     status.pointee = .noDataNow
                     return nil
                 }
@@ -219,7 +295,8 @@ enum SpeakerDiarization {
             if let inputError = conversionState.takeError() { throw inputError }
             guard status != .error else { throw TranscriptionError.audioConversionFailed }
             if let channel = output.floatChannelData?[0], output.frameLength > 0 {
-                samples.append(contentsOf: UnsafeBufferPointer(start: channel, count: Int(output.frameLength)))
+                samples.append(
+                    contentsOf: UnsafeBufferPointer(start: channel, count: Int(output.frameLength)))
             }
             if status == .endOfStream { reachedEOF = true }
         }

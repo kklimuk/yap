@@ -1,3 +1,4 @@
+import ArgumentParser
 import CoreMedia
 import Foundation
 import Testing
@@ -5,7 +6,7 @@ import WebVTTParser
 @testable import yap
 
 struct SpeakerDiarizationTests {
-    @Test("speaker CLI options parse without changing the default command")
+    @Test("speaker attribution defaults on and can be disabled")
     @MainActor func cliOptions() throws {
         let command = try Transcribe.parse([
             "recording.mov", "--speakers", "--speaker-models", "/models/pinned",
@@ -13,18 +14,30 @@ struct SpeakerDiarizationTests {
         #expect(command.speakers)
         #expect(command.speakerModels?.path == "/models/pinned")
         let ordinary = try Transcribe.parse(["recording.mov"])
-        #expect(!ordinary.speakers)
+        #expect(ordinary.speakers)
         #expect(ordinary.speakerModels == nil)
+        let disabled = try Transcribe.parse(["recording.mov", "--no-speakers"])
+        #expect(!disabled.speakers)
+        #expect(throws: ValidationError.self) {
+            try Transcribe.validateOptions(
+                maxLength: 40,
+                speakers: false,
+                speakerModels: URL(fileURLWithPath: "/models/pinned")
+            )
+        }
+        #expect(throws: ValidationError.self) {
+            try Transcribe.validateOptions(maxLength: 0, speakers: true, speakerModels: nil)
+        }
     }
 
     @Test(
         "missing models, corrupt models, and inference failures fall back after transcription",
         arguments: ["missing models", "corrupt models", "inference failure"]
     )
-    func softFailure(_ message: String) async {
+    func softFailure(_ message: String) async throws {
         struct Failure: Error { let message: String }
         var warning: String?
-        let output = await SpeakerDiarization.failingSoftly(
+        let output = try await SpeakerDiarization.failingSoftly(
             fallback: "successful Apple Speech transcript",
             warning: { warning = ($0 as? Failure)?.message }
         ) {
@@ -32,6 +45,46 @@ struct SpeakerDiarizationTests {
         }
         #expect(output == "successful Apple Speech transcript")
         #expect(warning == message)
+    }
+
+    @Test("cancellation is not converted into successful fallback")
+    func cancellation() async {
+        do {
+            _ = try await SpeakerDiarization.failingSoftly(
+                fallback: "fallback",
+                warning: { _ in Issue.record("Cancellation must not warn and succeed") }
+            ) {
+                throw CancellationError()
+            }
+            Issue.record("Expected cancellation to propagate")
+        } catch is CancellationError {
+            // Expected.
+        } catch {
+            Issue.record("Unexpected error: \(error)")
+        }
+    }
+
+    @Test("diagnostics strip controls and are bounded by total UTF-8 bytes")
+    @MainActor func boundedWarning() {
+        struct Failure: LocalizedError {
+            var errorDescription: String? { "\u{1B}]52;clipboard\u{07}" + String(repeating: "é", count: 10_000) }
+        }
+        let warning = Transcribe.diarizationWarning(for: Failure())
+        #expect(!warning.contains("\u{1B}"))
+        #expect(!warning.contains("\u{07}"))
+        #expect(warning.utf8.count <= 8_192)
+        #expect(warning.hasSuffix("\n"))
+    }
+
+    @Test("diarization duration has a fixed memory boundary")
+    func durationBoundary() throws {
+        try SpeakerDiarization.validate(duration: SpeakerDiarization.maximumDuration)
+        #expect(throws: SpeakerDiarization.DiarizationError.self) {
+            try SpeakerDiarization.validate(duration: SpeakerDiarization.maximumDuration + 0.001)
+        }
+        #expect(throws: SpeakerDiarization.DiarizationError.self) {
+            try SpeakerDiarization.validate(duration: .infinity)
+        }
     }
 
     @Test("ordinary commands retain their established unlabeled bytes")
@@ -74,29 +127,43 @@ struct SpeakerDiarizationTests {
         #expect(cues[1].text == "yes!")
     }
 
-    @Test("overlapping speech remains overlapping")
-    func overlap() {
+    @Test("words have one winner while JSON preserves overlapping activity")
+    func overlap() throws {
         let cues = merge(
             words: [word("Right.", 1, 1.4)],
             intervals: [interval(0, 0.8, 1.5), interval(1, 1.1, 1.6)]
         )
-        #expect(cues.count == 2)
-        #expect(cues[0].timeRange.intersection(cues[1].timeRange).duration.seconds > 0)
-        #expect(Set(cues.compactMap(\.speaker)) == ["SPEAKER_00", "SPEAKER_01"])
+        #expect(cues.count == 1)
+        #expect(cues[0].speaker == "SPEAKER_00")
+        let json = OutputFormat.json.formatSegments(
+            cues,
+            speakerActivity: [interval(0, 0.8, 1.5), interval(1, 1.1, 1.6)]
+        )
+        let object = try #require(
+            JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any]
+        )
+        let activity = try #require(object["speaker_activity"] as? [[String: Any]])
+        #expect(activity.count == 2)
+        #expect(object["text"] as? String == "Right.")
     }
 
-    @Test(
-        "non-dialogue and broadcast patterns remain representable",
-        arguments: ["narration over background voices or music", "sung audio", "news anchor plus correspondent"]
-    )
-    func difficultAudioClasses(_ fixtureName: String) {
+    @Test("recognized words outside speaker activity remain unlabeled")
+    func uncoveredWords() {
         let cues = merge(
-            words: [word("Opening. ", 0, 0.7), word("Report.", 1, 1.7)],
-            intervals: [interval(0, 0, 1.8), interval(1, 0.3, 0.6)]
+            words: [word("Covered. ", 0, 0.7), word("Still here.", 1, 1.7)],
+            intervals: [interval(0, 0, 0.8)]
         )
-        #expect(!fixtureName.isEmpty)
-        #expect(cues.contains { $0.speaker == "SPEAKER_00" })
-        #expect(cues.contains { $0.speaker == "SPEAKER_01" })
+        #expect(cues.map(\.speaker) == ["SPEAKER_00", nil])
+        #expect(cues.map(\.text) == ["Covered.", "Still here."])
+    }
+
+    @Test("sparse model IDs become contiguous labels in first-appearance order")
+    func sparseSpeakerIDs() {
+        let normalized = SpeakerDiarization.normalizeSpeakerIDs([
+            interval(7, 2, 3), interval(2, 0, 1), interval(7, 4, 5),
+        ])
+        #expect(normalized.map(\.speakerID) == [0, 1, 1])
+        #expect(normalized.map(\.start) == [0, 2, 4])
     }
 
     @Test("JSON, WebVTT, SRT, and text use compatible speaker representations")
@@ -129,6 +196,70 @@ struct SpeakerDiarizationTests {
         #expect(name == "Speaker 1")
     }
 
+    @Test("text and JSON combine subtitle cues into speaker turns")
+    func speakerTurns() throws {
+        let cues = [
+            OutputFormat.Segment(
+                timeRange: range(0, 1), text: "A short", speaker: "SPEAKER_00",
+                words: [("A", range(0, 0.4))]
+            ),
+            OutputFormat.Segment(
+                timeRange: range(1.1, 2), text: "subtitle cue.", speaker: "SPEAKER_00",
+                words: [("cue.", range(1.4, 2))]
+            ),
+            OutputFormat.Segment(
+                timeRange: range(2.1, 3), text: "An interjection.", speaker: "SPEAKER_01",
+                words: [("interjection.", range(2.1, 3))]
+            ),
+            OutputFormat.Segment(
+                timeRange: range(3.1, 4), text: "Back again.", speaker: "SPEAKER_00",
+                words: [("Back", range(3.1, 3.5))]
+            ),
+        ]
+
+        #expect(
+            OutputFormat.txt.formatSegments(cues)
+                == "Speaker 1: A short subtitle cue.\nSpeaker 2: An interjection.\nSpeaker 1: Back again."
+        )
+
+        let json = OutputFormat.json.formatSegments(cues)
+        let object = try #require(
+            JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any]
+        )
+        let turns = try #require(object["segments"] as? [[String: Any]])
+        #expect(turns.count == 3)
+        #expect(turns[0]["text"] as? String == "A short subtitle cue.")
+        #expect(turns[0]["start"] as? Double == 0)
+        #expect(turns[0]["end"] as? Double == 2)
+        #expect((turns[0]["words"] as? [[String: Any]])?.count == 2)
+
+        #expect(OutputFormat.srt.formatSegments(cues).components(separatedBy: "\n\n").count == 4)
+        let vtt = OutputFormat.vtt.formatSegments(cues)
+        #expect(vtt.components(separatedBy: "\n\n").count == 6)
+    }
+
+    @Test("captured news WebVTT remains standards-parseable with voice spans")
+    func capturedNewsWebVTT() throws {
+        let url = try #require(
+            Bundle.module.url(
+                forResource: "news-voa-nasa-underwater.speakers",
+                withExtension: "vtt"
+            )
+        )
+        let parsed = try WebVTTParser().parse(String(contentsOf: url, encoding: .utf8))
+        let cues = parsed.elements.compactMap { element -> WebVTT.Cue? in
+            if case let .cue(cue) = element { return cue }
+            return nil
+        }
+        #expect(!cues.isEmpty)
+        #expect(cues.allSatisfy { cue in
+            cue.payload.components.contains { component in
+                guard case let .voice(_, name, _) = component else { return false }
+                return name.hasPrefix("Speaker ")
+            }
+        })
+    }
+
     @Test("pause and existing cue length rules split cues")
     func groupingRules() {
         let pauseSplit = merge(
@@ -142,6 +273,12 @@ struct SpeakerDiarizationTests {
             maxLength: 8
         )
         #expect(lengthSplit.count == 2)
+
+        let fragmentedIntervals = merge(
+            words: [word("same ", 0, 0.2), word("speaker", 0.2, 0.4)],
+            intervals: [interval(0, 0, 0.2), interval(0, 0.2, 0.5)]
+        )
+        #expect(fragmentedIntervals.count == 1)
     }
 
     @Test("long recording has bounded output overhead")

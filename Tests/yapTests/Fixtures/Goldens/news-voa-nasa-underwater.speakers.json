@@ -1,0 +1,193 @@
+{
+  "metadata" : {
+    "created" : "2026-08-30T04:18:19Z",
+    "duration" : 132.96,
+    "language" : "en-US",
+    "speakers" : [
+      "SPEAKER_00",
+      "SPEAKER_01",
+      "SPEAKER_02",
+      "SPEAKER_03",
+      "SPEAKER_04"
+    ]
+  },
+  "segments" : [
+    {
+      "end" : 23.58,
+      "id" : 1,
+      "speaker" : "SPEAKER_00",
+      "start" : 0.66,
+      "text" : "Helped by professional divers, astronauts go underwater to simulate the effect of microgravity working in and around space station mockups. On this day, however, the neutral buoyancy laboratory pool is being used to test devices, 25 college student teams have designed and built for use on an asteroid."
+    },
+    {
+      "end" : 30.42,
+      "id" : 2,
+      "speaker" : "SPEAKER_01",
+      "start" : 23.7,
+      "text" : "The asteroid redirect mission is looking for solutions to how the crew members might collect samples on an asteroid."
+    },
+    {
+      "end" : 56.58,
+      "id" : 3,
+      "speaker" : "SPEAKER_00",
+      "start" : 30.48,
+      "text" : "NASA plans to send an unmanned spacecraft to an asteroid in September with astronaut missions planned for some time after 2020 using the Orion spacecraft, a model of which is in the Johnson Space Center training facility. While student team members from West Virginia University watch on control room monitors, professional divers, test their device. The"
+    },
+    {
+      "end" : 75.36,
+      "id" : 4,
+      "speaker" : "SPEAKER_02",
+      "start" : 56.58,
+      "text" : "only reference is the diver's non- dominant hand should be grasping the handle on the side of it. When astronauts visit an asteroid for the asteroid redirect mission, they need a tool out on the asteroid that can anchor to hook their tools to. So we chose that design challenge."
+    },
+    {
+      "end" : 91.5,
+      "id" : 5,
+      "speaker" : "SPEAKER_00",
+      "start" : 79.74,
+      "text" : "Using criteria issued by the Space Agency, the students designed this 2 auger drilling device and built it using parts that are often used in West Virginia mines."
+    },
+    {
+      "end" : 99.54,
+      "id" : 6,
+      "speaker" : "SPEAKER_03",
+      "start" : 91.62,
+      "text" : "This is all student driven. I was just a faculty advisor and mentored them and drove them to deliver a product on time so they could be down here. Their"
+    },
+    {
+      "end" : 102.24,
+      "id" : 7,
+      "speaker" : "SPEAKER_00",
+      "start" : 99.54,
+      "text" : "device worked even better than expected. It"
+    },
+    {
+      "end" : 104.52,
+      "id" : 8,
+      "speaker" : "SPEAKER_03",
+      "start" : 102.24,
+      "text" : "was exceptional. I think the team did a fantastic job."
+    },
+    {
+      "end" : 114.12,
+      "id" : 9,
+      "speaker" : "SPEAKER_00",
+      "start" : 104.64,
+      "text" : "Examining the devices and tools students tested here. Dixon says NASA can develop what astronauts need for their missions. We"
+    },
+    {
+      "end" : 121.8,
+      "id" : 10,
+      "speaker" : "SPEAKER_01",
+      "start" : 114.12,
+      "text" : "can take components of different tools, concepts that the student teams have come up with and put them together in our conceptualization of that tool."
+    },
+    {
+      "end" : 130.74,
+      "id" : 11,
+      "speaker" : "SPEAKER_00",
+      "start" : 121.86,
+      "text" : "And she says, encouraging students interested in space exploration helps NASA build a workforce for the future. Greg"
+    },
+    {
+      "end" : 132.96,
+      "id" : 12,
+      "speaker" : "SPEAKER_04",
+      "start" : 130.74,
+      "text" : "Flakus, VOA News, Houston."
+    }
+  ],
+  "speaker_activity" : [
+    {
+      "end" : 12.343,
+      "speaker" : "SPEAKER_00",
+      "start" : 1.681
+    },
+    {
+      "end" : 23.803,
+      "speaker" : "SPEAKER_00",
+      "start" : 12.75
+    },
+    {
+      "end" : 30.679,
+      "speaker" : "SPEAKER_01",
+      "start" : 24.431
+    },
+    {
+      "end" : 46.316,
+      "speaker" : "SPEAKER_00",
+      "start" : 31.087
+    },
+    {
+      "end" : 55.806,
+      "speaker" : "SPEAKER_00",
+      "start" : 47.725
+    },
+    {
+      "end" : 63.379,
+      "speaker" : "SPEAKER_02",
+      "start" : 56.978
+    },
+    {
+      "end" : 75.637,
+      "speaker" : "SPEAKER_02",
+      "start" : 63.599
+    },
+    {
+      "end" : 86.689,
+      "speaker" : "SPEAKER_00",
+      "start" : 80.679
+    },
+    {
+      "end" : 91.749,
+      "speaker" : "SPEAKER_00",
+      "start" : 87.504
+    },
+    {
+      "end" : 98.964,
+      "speaker" : "SPEAKER_03",
+      "start" : 92.496
+    },
+    {
+      "end" : 101.834,
+      "speaker" : "SPEAKER_00",
+      "start" : 99.185
+    },
+    {
+      "end" : 104.958,
+      "speaker" : "SPEAKER_03",
+      "start" : 102.003
+    },
+    {
+      "end" : 113.48,
+      "speaker" : "SPEAKER_00",
+      "start" : 105.314
+    },
+    {
+      "end" : 122.19,
+      "speaker" : "SPEAKER_01",
+      "start" : 113.718
+    },
+    {
+      "end" : 130.102,
+      "speaker" : "SPEAKER_00",
+      "start" : 122.666
+    },
+    {
+      "end" : 130.985,
+      "speaker" : "SPEAKER_00",
+      "start" : 130.458
+    },
+    {
+      "end" : 133.294,
+      "speaker" : "SPEAKER_04",
+      "start" : 130.526
+    },
+    {
+      "end" : 143.103,
+      "speaker" : "SPEAKER_04",
+      "start" : 141.986
+    }
+  ],
+  "text" : "Helped by professional divers, astronauts go underwater to simulate the effect of microgravity working in and around space station mockups. On this day, however, the neutral buoyancy laboratory pool is being used to test devices, 25 college student teams have designed and built for use on an asteroid. The asteroid redirect mission is looking for solutions to how the crew members might collect samples on an asteroid. NASA plans to send an unmanned spacecraft to an asteroid in September with astronaut missions planned for some time after 2020 using the Orion spacecraft, a model of which is in the Johnson Space Center training facility. While student team members from West Virginia University watch on control room monitors, professional divers, test their device. The only reference is the diver's non-dominant hand should be grasping the handle on the side of it. When astronauts visit an asteroid for the asteroid redirect mission, they need a tool out on the asteroid that can anchor to hook their tools to. So we chose that design challenge. Using criteria issued by the Space Agency, the students designed this 2 auger drilling device and built it using parts that are often used in West Virginia mines. This is all student driven. I was just a faculty advisor and mentored them and drove them to deliver a product on time so they could be down here. Their device worked even better than expected. It was exceptional. I think the team did a fantastic job. Examining the devices and tools students tested here. Dixon says NASA can develop what astronauts need for their missions. We can take components of different tools, concepts that the student teams have come up with and put them together in our conceptualization of that tool. And she says, encouraging students interested in space exploration helps NASA build a workforce for the future. Greg Flakus, VOA News, Houston."
+}

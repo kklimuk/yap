@@ -1,0 +1,407 @@
+{
+  "metadata" : {
+    "created" : "2026-08-30T04:18:14Z",
+    "duration" : 176.52,
+    "language" : "en-US",
+    "speakers" : [
+      "SPEAKER_00",
+      "SPEAKER_01",
+      "SPEAKER_02",
+      "SPEAKER_03"
+    ]
+  },
+  "segments" : [
+    {
+      "end" : 0.78,
+      "id" : 1,
+      "speaker" : "SPEAKER_00",
+      "start" : 0,
+      "text" : "Um,"
+    },
+    {
+      "end" : 7.86,
+      "id" : 2,
+      "speaker" : "SPEAKER_01",
+      "start" : 0.78,
+      "text" : "my gosh, you've already produced a PowerPoint presentation."
+    },
+    {
+      "end" : 24.72,
+      "id" : 3,
+      "speaker" : "SPEAKER_00",
+      "start" : 7.86,
+      "text" : "I think it's already on, actually. God, how to make this thing work. Uh..."
+    },
+    {
+      "end" : 27.18,
+      "id" : 4,
+      "speaker" : "SPEAKER_02",
+      "start" : 25.68,
+      "text" : "You have to"
+    },
+    {
+      "end" : 30.96,
+      "id" : 5,
+      "speaker" : "SPEAKER_00",
+      "start" : 30.48,
+      "text" : "Hello."
+    },
+    {
+      "end" : 32.94,
+      "id" : 6,
+      "speaker" : "SPEAKER_02",
+      "start" : 31.08,
+      "text" : "Have you done that?"
+    },
+    {
+      "end" : 34.44,
+      "id" : 7,
+      "speaker" : "SPEAKER_00",
+      "start" : 32.94,
+      "text" : "I've plug it in the back."
+    },
+    {
+      "end" : 39.24,
+      "id" : 8,
+      "speaker" : "SPEAKER_02",
+      "start" : 34.5,
+      "text" : "but... Yep."
+    },
+    {
+      "end" : 42,
+      "id" : 9,
+      "speaker" : "SPEAKER_00",
+      "start" : 39.3,
+      "text" : "Okay, right. I know."
+    },
+    {
+      "end" : 48.96,
+      "id" : 10,
+      "speaker" : "SPEAKER_02",
+      "start" : 45.06,
+      "text" : "Doing something. Yes. Yes."
+    },
+    {
+      "end" : 77.1,
+      "id" : 11,
+      "speaker" : "SPEAKER_00",
+      "start" : 49.32,
+      "text" : "Okay. Nice. Well, this is a kickoff meeting for our project. And this is just what we're going to be doing over the next 25 minutes. So 1st of all, just to kind of make sure that we all know each other. I'm Laura and I'm the project manager. Do you want to introduce yourself again?"
+    },
+    {
+      "end" : 80.7,
+      "id" : 12,
+      "speaker" : "SPEAKER_02",
+      "start" : 77.22,
+      "text" : "Hi, I'm David and I'm supposed to be an industrial designer."
+    },
+    {
+      "end" : 81.18,
+      "id" : 13,
+      "speaker" : "SPEAKER_00",
+      "start" : 80.76,
+      "text" : "Okay."
+    },
+    {
+      "end" : 87.78,
+      "id" : 14,
+      "speaker" : "SPEAKER_01",
+      "start" : 81.24,
+      "text" : "And I'm Andrew and I'm our marketing expert. I'm Craig, and"
+    },
+    {
+      "end" : 88.74,
+      "id" : 15,
+      "speaker" : "SPEAKER_02",
+      "start" : 87.78,
+      "text" : "I'm your interface."
+    },
+    {
+      "end" : 131.82,
+      "id" : 16,
+      "speaker" : "SPEAKER_00",
+      "start" : 88.8,
+      "text" : "Great. Okay. So we're designing a new remote control. And oh, I have to record he's here actually. So David, Andrew, and Craig, isn't it? And you arrived on time. Yes, who did design any remote control? As you can see, it's supposed to be original, trendy, and user-friendly. Um, So that's kind of a, our brief, as it were. And so there are 3 different stages to the design. I'm not really sure what you guys have already received. in your emails. did you get?"
+    },
+    {
+      "end" : 139.68,
+      "id" : 17,
+      "speaker" : "SPEAKER_02",
+      "start" : 132.06,
+      "text" : "I just got the project announcement, but on the project, designing remote control. Yeah,"
+    },
+    {
+      "end" : 139.86,
+      "id" : 18,
+      "speaker" : "SPEAKER_01",
+      "start" : 139.68,
+      "text" : "that's"
+    },
+    {
+      "end" : 140.76,
+      "id" : 19,
+      "speaker" : "SPEAKER_03",
+      "start" : 139.86,
+      "text" : "what everybody"
+    },
+    {
+      "end" : 168.3,
+      "id" : 20,
+      "speaker" : "SPEAKER_00",
+      "start" : 140.76,
+      "text" : "got. Okay. So we're going to have like individual work and then a meeting about it and repeat that process 3 times. And at this point we get try out the whiteboard over there. So you get to draw your favorite animal and sum up your favorite characteristics of it. So who would like to go first? Very good."
+    },
+    {
+      "end" : 174.54,
+      "id" : 21,
+      "speaker" : "SPEAKER_01",
+      "start" : 172.98,
+      "text" : "All right."
+    },
+    {
+      "end" : 176.52,
+      "id" : 22,
+      "speaker" : "SPEAKER_03",
+      "start" : 174.96,
+      "text" : "So."
+    }
+  ],
+  "speaker_activity" : [
+    {
+      "end" : 0.849,
+      "speaker" : "SPEAKER_00",
+      "start" : 0
+    },
+    {
+      "end" : 7.963,
+      "speaker" : "SPEAKER_01",
+      "start" : 4.771
+    },
+    {
+      "end" : 9.457,
+      "speaker" : "SPEAKER_00",
+      "start" : 7.334
+    },
+    {
+      "end" : 9.134,
+      "speaker" : "SPEAKER_01",
+      "start" : 8.54
+    },
+    {
+      "end" : 10.713,
+      "speaker" : "SPEAKER_01",
+      "start" : 10.577
+    },
+    {
+      "end" : 12.699,
+      "speaker" : "SPEAKER_00",
+      "start" : 12.241
+    },
+    {
+      "end" : 16.129,
+      "speaker" : "SPEAKER_00",
+      "start" : 15.042
+    },
+    {
+      "end" : 20.323,
+      "speaker" : "SPEAKER_02",
+      "start" : 19.321
+    },
+    {
+      "end" : 21.63,
+      "speaker" : "SPEAKER_00",
+      "start" : 20.73
+    },
+    {
+      "end" : 27.301,
+      "speaker" : "SPEAKER_02",
+      "start" : 25.874
+    },
+    {
+      "end" : 30.883,
+      "speaker" : "SPEAKER_00",
+      "start" : 30.526
+    },
+    {
+      "end" : 32.988,
+      "speaker" : "SPEAKER_02",
+      "start" : 32.224
+    },
+    {
+      "end" : 35.008,
+      "speaker" : "SPEAKER_00",
+      "start" : 33.396
+    },
+    {
+      "end" : 35.993,
+      "speaker" : "SPEAKER_02",
+      "start" : 35.28
+    },
+    {
+      "end" : 39.032,
+      "speaker" : "SPEAKER_02",
+      "start" : 38.081
+    },
+    {
+      "end" : 42.292,
+      "speaker" : "SPEAKER_00",
+      "start" : 39.813
+    },
+    {
+      "end" : 42.954,
+      "speaker" : "SPEAKER_00",
+      "start" : 42.818
+    },
+    {
+      "end" : 46.112,
+      "speaker" : "SPEAKER_02",
+      "start" : 44.788
+    },
+    {
+      "end" : 48.964,
+      "speaker" : "SPEAKER_02",
+      "start" : 48.132
+    },
+    {
+      "end" : 48.489,
+      "speaker" : "SPEAKER_00",
+      "start" : 48.37
+    },
+    {
+      "end" : 51.07,
+      "speaker" : "SPEAKER_00",
+      "start" : 50.374
+    },
+    {
+      "end" : 54.16,
+      "speaker" : "SPEAKER_00",
+      "start" : 53.531
+    },
+    {
+      "end" : 77.368,
+      "speaker" : "SPEAKER_00",
+      "start" : 55.925
+    },
+    {
+      "end" : 67.436,
+      "speaker" : "SPEAKER_03",
+      "start" : 67.165
+    },
+    {
+      "end" : 75.11,
+      "speaker" : "SPEAKER_01",
+      "start" : 74.992
+    },
+    {
+      "end" : 80.645,
+      "speaker" : "SPEAKER_02",
+      "start" : 77.368
+    },
+    {
+      "end" : 81.239,
+      "speaker" : "SPEAKER_00",
+      "start" : 80.781
+    },
+    {
+      "end" : 80.815,
+      "speaker" : "SPEAKER_02",
+      "start" : 80.781
+    },
+    {
+      "end" : 84.465,
+      "speaker" : "SPEAKER_01",
+      "start" : 82.054
+    },
+    {
+      "end" : 87.997,
+      "speaker" : "SPEAKER_01",
+      "start" : 85.942
+    },
+    {
+      "end" : 88.625,
+      "speaker" : "SPEAKER_02",
+      "start" : 87.216
+    },
+    {
+      "end" : 88.489,
+      "speaker" : "SPEAKER_01",
+      "start" : 88.251
+    },
+    {
+      "end" : 101.732,
+      "speaker" : "SPEAKER_00",
+      "start" : 89.287
+    },
+    {
+      "end" : 106.197,
+      "speaker" : "SPEAKER_00",
+      "start" : 104.873
+    },
+    {
+      "end" : 132.054,
+      "speaker" : "SPEAKER_00",
+      "start" : 108.676
+    },
+    {
+      "end" : 138.998,
+      "speaker" : "SPEAKER_02",
+      "start" : 132.496
+    },
+    {
+      "end" : 135.399,
+      "speaker" : "SPEAKER_00",
+      "start" : 135.229
+    },
+    {
+      "end" : 139.338,
+      "speaker" : "SPEAKER_02",
+      "start" : 139.1
+    },
+    {
+      "end" : 140.204,
+      "speaker" : "SPEAKER_01",
+      "start" : 139.491
+    },
+    {
+      "end" : 140.968,
+      "speaker" : "SPEAKER_03",
+      "start" : 140
+    },
+    {
+      "end" : 152.581,
+      "speaker" : "SPEAKER_00",
+      "start" : 140.051
+    },
+    {
+      "end" : 141.986,
+      "speaker" : "SPEAKER_03",
+      "start" : 141.766
+    },
+    {
+      "end" : 141.902,
+      "speaker" : "SPEAKER_01",
+      "start" : 141.885
+    },
+    {
+      "end" : 169.117,
+      "speaker" : "SPEAKER_00",
+      "start" : 154.482
+    },
+    {
+      "end" : 167.759,
+      "speaker" : "SPEAKER_03",
+      "start" : 166.689
+    },
+    {
+      "end" : 174.754,
+      "speaker" : "SPEAKER_01",
+      "start" : 174.177
+    },
+    {
+      "end" : 176.638,
+      "speaker" : "SPEAKER_03",
+      "start" : 174.194
+    }
+  ],
+  "text" : "Um, my gosh, you've already produced a PowerPoint presentation. I think it's already on, actually. God, how to make this thing work. Uh... You have to Hello. Have you done that? I've plug it in the back. but... Yep. Okay, right. I know. Doing something. Yes. Yes. Okay. Nice. Well, this is a kickoff meeting for our project. And this is just what we're going to be doing over the next 25 minutes. So 1st of all, just to kind of make sure that we all know each other. I'm Laura and I'm the project manager. Do you want to introduce yourself again? Hi, I'm David and I'm supposed to be an industrial designer. Okay. And I'm Andrew and I'm our marketing expert. I'm Craig, and I'm your interface. Great. Okay. So we're designing a new remote control. And oh, I have to record he's here actually. So David, Andrew, and Craig, isn't it? And you arrived on time. Yes, who did design any remote control? As you can see, it's supposed to be original, trendy, and user-friendly. Um, So that's kind of a, our brief, as it were. And so there are 3 different stages to the design. I'm not really sure what you guys have already received. in your emails. did you get? I just got the project announcement, but on the project, designing remote control. Yeah, that's what everybody got. Okay. So we're going to have like individual work and then a meeting about it and repeat that process 3 times. And at this point we get try out the whiteboard over there. So you get to draw your favorite animal and sum up your favorite characteristics of it. So who would like to go first? Very good. All right. So."
+}

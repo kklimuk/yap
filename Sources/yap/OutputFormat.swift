@@ -149,11 +149,12 @@ enum OutputFormat: String, EnumerableFlag {
     func formatSegments(
         _ segments: [Segment],
         locale: Locale? = nil,
-        documentText: String? = nil
+        documentText: String? = nil,
+        speakerActivity: [SpeakerDiarization.Interval] = []
     ) -> String {
         switch self {
         case .txt:
-            let lines = segments.map { segment in
+            let lines = speakerTurns(from: segments).map { segment in
                 if let speaker = segment.speaker {
                     return "\(SpeakerDiarization.displayLabel(speaker)): \(segment.text)"
                 }
@@ -170,7 +171,12 @@ enum OutputFormat: String, EnumerableFlag {
                 formatSegment(index: i + 1, timeRange: seg.timeRange, text: seg.text, speaker: seg.speaker)
             }).joined(separator: "\n\n")
         case .json:
-            return formatJSON(segments, locale: locale, documentText: documentText)
+            return formatJSON(
+                speakerTurns(from: segments),
+                locale: locale,
+                documentText: documentText,
+                speakerActivity: speakerActivity
+            )
         }
     }
 
@@ -180,6 +186,38 @@ enum OutputFormat: String, EnumerableFlag {
     /// floating-point artifacts like 2.2200000000000002 in JSON output.
     private static func jsonTime(_ t: TimeInterval) -> Decimal {
         Decimal(Int(round(t * 1000))) / 1000
+    }
+
+    /// Subtitle cues are intentionally short, but text and JSON are more useful
+    /// to language models when they represent speaker turns. Only labeled cues
+    /// are folded so the output of ordinary, non-diarized commands is unchanged.
+    private func speakerTurns(from segments: [Segment]) -> [Segment] {
+        var turns: [Segment] = []
+        for segment in segments {
+            guard
+                let speaker = segment.speaker,
+                var previous = turns.last,
+                previous.speaker == speaker
+            else {
+                turns.append(segment)
+                continue
+            }
+
+            previous.text = [previous.text, segment.text]
+                .filter { !$0.isEmpty }
+                .joined(separator: " ")
+            previous.timeRange = CMTimeRange(
+                start: min(previous.timeRange.start, segment.timeRange.start),
+                end: max(previous.timeRange.end, segment.timeRange.end)
+            )
+            if let previousWords = previous.words, let segmentWords = segment.words {
+                previous.words = previousWords + segmentWords
+            } else {
+                previous.words = nil
+            }
+            turns[turns.count - 1] = previous
+        }
+        return turns
     }
 
     private static func vttHeader(speakers: Set<String> = []) -> String {
@@ -211,7 +249,8 @@ enum OutputFormat: String, EnumerableFlag {
     private func formatJSON(
         _ segments: [Segment],
         locale: Locale?,
-        documentText: String?
+        documentText: String?,
+        speakerActivity: [SpeakerDiarization.Interval]
     ) -> String {
         var metadata: [String: Any] = [:]
         if let maxEnd = segments.map(\.timeRange.end.seconds).max() {
@@ -220,7 +259,9 @@ enum OutputFormat: String, EnumerableFlag {
         if let locale {
             metadata["language"] = locale.identifier(.bcp47)
         }
-        let speakers = Set(segments.compactMap(\.speaker))
+        let speakers = Set(segments.compactMap(\.speaker)).union(
+            speakerActivity.map { SpeakerDiarization.rawLabel($0.speakerID) }
+        )
         if !speakers.isEmpty {
             metadata["speakers"] = speakers.sorted()
         }
@@ -252,6 +293,15 @@ enum OutputFormat: String, EnumerableFlag {
             "metadata": metadata,
             "segments": segmentDicts,
         ]
+        if !speakerActivity.isEmpty {
+            json["speaker_activity"] = speakerActivity.map { interval in
+                [
+                    "start": Self.jsonTime(interval.start),
+                    "end": Self.jsonTime(interval.end),
+                    "speaker": SpeakerDiarization.rawLabel(interval.speakerID),
+                ] as [String: Any]
+            }
+        }
         if !speakers.isEmpty {
             json["text"] = documentText ?? segments.map(\.text).joined(separator: " ")
         }

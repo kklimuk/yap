@@ -10,18 +10,31 @@ extension AttributedString {
         let string = String(characters)
         tokenizer.string = string
         let tokens = tokenizer.tokens(for: string.startIndex..<string.endIndex)
-        return tokens.enumerated().compactMap { index, tokenRange in
-            guard let attrStart = AttributedString.Index(tokenRange.lowerBound, within: self),
-                  let attrWordEnd = AttributedString.Index(tokenRange.upperBound, within: self) else { return nil }
+        var words: [SpeakerDiarization.Word] = []
+        var pendingText = ""
+        for (index, tokenRange) in tokens.enumerated() {
+            let textStart = index == 0 ? string.startIndex : tokenRange.lowerBound
             let textEnd = index + 1 < tokens.count ? tokens[index + 1].lowerBound : string.endIndex
-            guard let attrTextEnd = AttributedString.Index(textEnd, within: self) else { return nil }
-            let timeRanges = self[attrStart..<attrWordEnd].runs.compactMap(\.audioTimeRange)
-            guard let first = timeRanges.first, let last = timeRanges.last else { return nil }
-            return SpeakerDiarization.Word(
-                text: String(self[attrStart..<attrTextEnd].characters),
+            guard let attrTextStart = AttributedString.Index(textStart, within: self),
+                  let attrWordStart = AttributedString.Index(tokenRange.lowerBound, within: self),
+                  let attrWordEnd = AttributedString.Index(tokenRange.upperBound, within: self),
+                  let attrTextEnd = AttributedString.Index(textEnd, within: self) else { continue }
+            let text = pendingText + String(self[attrTextStart..<attrTextEnd].characters)
+            let timeRanges = self[attrWordStart..<attrWordEnd].runs.compactMap(\.audioTimeRange)
+            guard let first = timeRanges.first, let last = timeRanges.last else {
+                pendingText = text
+                continue
+            }
+            words.append(SpeakerDiarization.Word(
+                text: text,
                 timeRange: CMTimeRange(start: first.start, end: last.end)
-            )
+            ))
+            pendingText = ""
         }
+        if !pendingText.isEmpty, !words.isEmpty {
+            words[words.count - 1].text += pendingText
+        }
+        return words
     }
 
     func wordTimestamps() -> [(text: String, timeRange: CMTimeRange)] {
