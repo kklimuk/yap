@@ -3,6 +3,27 @@ import Foundation
 import NaturalLanguage
 
 extension AttributedString {
+    /// Word timings whose text also carries the punctuation and whitespace up
+    /// to the next recognized word, so rebuilding cues does not damage prose.
+    func diarizationWords() -> [SpeakerDiarization.Word] {
+        let tokenizer = NLTokenizer(unit: .word)
+        let string = String(characters)
+        tokenizer.string = string
+        let tokens = tokenizer.tokens(for: string.startIndex..<string.endIndex)
+        return tokens.enumerated().compactMap { index, tokenRange in
+            guard let attrStart = AttributedString.Index(tokenRange.lowerBound, within: self),
+                  let attrWordEnd = AttributedString.Index(tokenRange.upperBound, within: self) else { return nil }
+            let textEnd = index + 1 < tokens.count ? tokens[index + 1].lowerBound : string.endIndex
+            guard let attrTextEnd = AttributedString.Index(textEnd, within: self) else { return nil }
+            let timeRanges = self[attrStart..<attrWordEnd].runs.compactMap(\.audioTimeRange)
+            guard let first = timeRanges.first, let last = timeRanges.last else { return nil }
+            return SpeakerDiarization.Word(
+                text: String(self[attrStart..<attrTextEnd].characters),
+                timeRange: CMTimeRange(start: first.start, end: last.end)
+            )
+        }
+    }
+
     func wordTimestamps() -> [(text: String, timeRange: CMTimeRange)] {
         let tokenizer = NLTokenizer(unit: .word)
         let string = String(characters)

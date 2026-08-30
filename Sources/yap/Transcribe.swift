@@ -40,6 +40,15 @@ import Speech
         help: "Include word-level timestamps in JSON output."
     ) var wordTimestamps: Bool = false
 
+    @Flag(
+        help: "Attribute subtitle cues to anonymous speakers using on-device SpeakerKit diarization."
+    ) var speakers: Bool = false
+
+    @Option(
+        help: "Local SpeakerKit model directory. When provided, model downloading is disabled.",
+        transform: URL.init(fileURLWithPath:)
+    ) var speakerModels: URL?
+
     mutating func run() async throws {
         guard FileManager.default.fileExists(atPath: inputFile.path) else {
             throw ValidationError("File not found: \(inputFile.path)")
@@ -73,7 +82,7 @@ import Speech
             locale: locale,
             transcriptionOptions: censor ? [.etiquetteReplacements] : [],
             reportingOptions: [],
-            attributeOptions: outputFormat.needsAudioTimeRange ? [.audioTimeRange] : []
+            attributeOptions: (outputFormat.needsAudioTimeRange || speakers) ? [.audioTimeRange] : []
         )
         let modules: [any SpeechModule] = [transcriber]
         let installedLocales = await SpeechTranscriber.installedLocales
@@ -141,7 +150,34 @@ import Speech
             FileHandle.standardError.write(Data("\u{1b}]9;4;0\u{7}".utf8))
         }
 
-        let output = outputFormat.text(for: transcript, maxLength: maxLength, locale: locale, wordTimestamps: wordTimestamps)
+        let output: String
+        if speakers {
+            let fallback = outputFormat.text(for: transcript, maxLength: maxLength, locale: locale, wordTimestamps: wordTimestamps)
+            output = await SpeakerDiarization.failingSoftly(
+                fallback: fallback,
+                warning: Self.warnAboutDiarizationFailure
+            ) {
+                let intervals = try await SpeakerDiarization.intervals(
+                    for: audioFile,
+                    modelDirectory: speakerModels
+                )
+                let segments = SpeakerDiarization.merge(
+                    words: transcript.diarizationWords(),
+                    intervals: intervals,
+                    maxLength: maxLength,
+                    includeWordTimestamps: wordTimestamps
+                )
+                return segments.isEmpty
+                    ? fallback
+                    : outputFormat.formatSegments(
+                        segments,
+                        locale: locale,
+                        documentText: String(transcript.characters)
+                    )
+            }
+        } else {
+            output = outputFormat.text(for: transcript, maxLength: maxLength, locale: locale, wordTimestamps: wordTimestamps)
+        }
         if let outputFile {
             try output.write(
                 to: outputFile,
@@ -154,6 +190,16 @@ import Speech
         if piped || outputFile == nil {
             print(output)
         }
+    }
+
+    private static func warnAboutDiarizationFailure(_ error: Swift.Error) {
+        // Error descriptions from model loaders can contain large responses.
+        // Bound diagnostic process output by total UTF-8 bytes, not line length.
+        let prefix = "warning: speaker diarization failed; emitting transcript without speaker labels: "
+        let byteLimit = 8_192
+        let available = max(0, byteLimit - prefix.utf8.count - 1)
+        let description = String(decoding: error.localizedDescription.utf8.prefix(available), as: UTF8.self)
+        FileHandle.standardError.write(Data((prefix + description + "\n").utf8))
     }
 }
 

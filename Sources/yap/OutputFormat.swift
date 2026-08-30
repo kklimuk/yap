@@ -83,12 +83,12 @@ enum OutputFormat: String, EnumerableFlag {
     ) -> String {
         switch self {
         case .txt:
-            return text
+            return speaker.map { "\(SpeakerDiarization.displayLabel($0)): \(text)" } ?? text
         case .srt:
-            let content = speaker.map { "\($0): \(text)" } ?? text
+            let content = speaker.map { "\(SpeakerDiarization.displayLabel($0)): \(text)" } ?? text
             return "\(index)\n\(Self.srtTime(timeRange.start.seconds)) --> \(Self.srtTime(timeRange.end.seconds))\n\(content)"
         case .vtt:
-            let content = speaker.map { "<v \($0)>\(text)" } ?? text
+            let content = speaker.map { "<v \(SpeakerDiarization.displayLabel($0))>\(text)" } ?? text
             return "\(index)\n\(Self.vttTime(timeRange.start.seconds)) --> \(Self.vttTime(timeRange.end.seconds))\n\(content)"
         case .json:
             var dict: [String: Any] = [
@@ -148,11 +148,18 @@ enum OutputFormat: String, EnumerableFlag {
 
     func formatSegments(
         _ segments: [Segment],
-        locale: Locale? = nil
+        locale: Locale? = nil,
+        documentText: String? = nil
     ) -> String {
         switch self {
         case .txt:
-            return segments.map(\.text).joined(separator: " ")
+            let lines = segments.map { segment in
+                if let speaker = segment.speaker {
+                    return "\(SpeakerDiarization.displayLabel(speaker)): \(segment.text)"
+                }
+                return segment.text
+            }
+            return lines.joined(separator: segments.contains { $0.speaker != nil } ? "\n" : " ")
         case .srt:
             return segments.enumerated().map { i, seg in
                 formatSegment(index: i + 1, timeRange: seg.timeRange, text: seg.text, speaker: seg.speaker)
@@ -163,7 +170,7 @@ enum OutputFormat: String, EnumerableFlag {
                 formatSegment(index: i + 1, timeRange: seg.timeRange, text: seg.text, speaker: seg.speaker)
             }).joined(separator: "\n\n")
         case .json:
-            return formatJSON(segments, locale: locale)
+            return formatJSON(segments, locale: locale, documentText: documentText)
         }
     }
 
@@ -180,7 +187,7 @@ enum OutputFormat: String, EnumerableFlag {
         formatter.dateFormat = "yyyy-MM-dd 'at' HH:mm:ss"
         var header = "WEBVTT\n\nNOTE\nThis transcript was created on \(formatter.string(from: Date()))"
         if !speakers.isEmpty {
-            header += "\nSpeakers: \(speakers.sorted().joined(separator: ", "))"
+            header += "\nSpeakers: \(speakers.sorted().map(SpeakerDiarization.displayLabel).joined(separator: ", "))"
         }
         return header
     }
@@ -203,7 +210,8 @@ enum OutputFormat: String, EnumerableFlag {
 
     private func formatJSON(
         _ segments: [Segment],
-        locale: Locale?
+        locale: Locale?,
+        documentText: String?
     ) -> String {
         var metadata: [String: Any] = [:]
         if let maxEnd = segments.map(\.timeRange.end.seconds).max() {
@@ -240,10 +248,13 @@ enum OutputFormat: String, EnumerableFlag {
             return dict
         }
 
-        let json: [String: Any] = [
+        var json: [String: Any] = [
             "metadata": metadata,
             "segments": segmentDicts,
         ]
+        if !speakers.isEmpty {
+            json["text"] = documentText ?? segments.map(\.text).joined(separator: " ")
+        }
 
         guard let data = try? JSONSerialization.data(withJSONObject: json, options: [.prettyPrinted, .sortedKeys]),
               let string = String(data: data, encoding: .utf8) else {

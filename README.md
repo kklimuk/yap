@@ -7,7 +7,7 @@ A CLI for on-device speech transcription using [Speech.framework](https://develo
 ### Usage
 
 ```
-USAGE: yap transcribe [--locale <locale>] [--censor] <input-file> [--txt] [--srt] [--vtt] [--json] [--output-file <output-file>] [--max-length <max-length>] [--word-timestamps]
+USAGE: yap transcribe [--locale <locale>] [--censor] <input-file> [--txt] [--srt] [--vtt] [--json] [--output-file <output-file>] [--max-length <max-length>] [--word-timestamps] [--speakers] [--speaker-models <speaker-models>]
 
 ARGUMENTS:
   <input-file>            Path to an audio or video file to transcribe.
@@ -23,6 +23,11 @@ OPTIONS:
   -m, --max-length <max-length>
                           Maximum sentence length in characters. (default: 40)
   --word-timestamps       Include word-level timestamps in JSON output.
+  --speakers              Attribute cues to anonymous speakers using on-device
+                          SpeakerKit diarization.
+  --speaker-models <speaker-models>
+                          Local SpeakerKit model directory. When provided,
+                          model downloading is disabled.
   -h, --help              Show help information.
 ```
 
@@ -71,6 +76,59 @@ yap video.mp4 --vtt -o subtitles.vtt
 ```bash
 yap video.mp4 --json --word-timestamps -o transcript.json
 ```
+
+### Speaker-attributed transcripts
+
+Add `--speakers` to file transcription to run [Argmax SpeakerKit](https://github.com/argmaxinc/argmax-oss-swift) diarization after Apple Speech transcription:
+
+```bash
+yap transcribe meeting.mov --speakers --vtt -o meeting.vtt
+yap transcribe meeting.m4a --speakers --speaker-models ./models/speakerkit-coreml --json
+```
+
+Apple Speech remains the transcription engine and supplies every word and timestamp. SpeakerKit only identifies anonymous activity intervals. Labels are stable only within one input file and are never interpreted as names. Overlapping SpeakerKit activity is retained in WebVTT and JSON.
+
+Without `--speaker-models`, SpeakerKit may download its default models on first use. Supplying the option disables acquisition entirely, allowing a caller such as Sageling to install a pinned, checksum-verified model directory beforehand. If diarization or model loading fails after transcription, YAP warns on stderr, emits the ordinary unlabeled transcript, and exits successfully.
+
+Output examples:
+
+```text
+# Plain text
+Speaker 1: Good morning.
+Speaker 2: Let’s begin.
+```
+
+```srt
+1
+00:00:00,400 --> 00:00:02,100
+Speaker 1: Good morning.
+
+2
+00:00:02,300 --> 00:00:03,800
+Speaker 2: Let’s begin.
+```
+
+```vtt
+WEBVTT
+
+00:00:00.400 --> 00:00:02.100
+<v Speaker 1>Good morning.
+
+00:00:02.300 --> 00:00:03.800
+<v Speaker 2>Let’s begin.
+```
+
+```json
+{
+  "text": "Good morning. Let’s begin.",
+  "segments": [
+    { "start": 0.4, "end": 2.1, "speaker": "SPEAKER_00", "text": "Good morning." },
+    { "start": 2.3, "end": 3.8, "speaker": "SPEAKER_01", "text": "Let’s begin." }
+  ]
+}
+```
+
+The actual JSON also retains YAP's existing `metadata`, segment `id`, and optional word timestamp fields. See [speaker-diarization notes](Docs/speaker-diarization.md) for measurements and redistribution considerations.
 
 ### Live System Audio
 
