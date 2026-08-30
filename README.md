@@ -33,12 +33,15 @@ OPTIONS:
 
 ### Installation
 
-Download the universal archive and matching SHA-256 file from this fork's GitHub Releases page. Keep `yap_yap.bundle` next to the `yap` executable; it contains the offline speaker models.
+For a single-file installation, download `yap-<version>` and its matching SHA-256 file from this fork's GitHub Releases page. The executable contains the universal YAP binary and its pinned offline speaker models. On first run it verifies and extracts them to a checksum-keyed user cache; later runs verify and reuse that cache. Set `YAP_SELF_CONTAINED_CACHE_DIR` to override the cache location.
 
 ```bash
-shasum -a 256 -c yap-<version>.tar.gz.sha256
-tar -xzf yap-<version>.tar.gz
+shasum -a 256 -c yap-<version>.sha256
+chmod +x yap-<version>
+./yap-<version> transcribe meeting.m4a --json
 ```
+
+The conventional archive remains available for installations that prefer a native executable plus resources. After extracting it, keep `yap_yap.bundle` next to `yap`.
 
 ### Examples
 

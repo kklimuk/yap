@@ -1,0 +1,91 @@
+#!/bin/sh
+
+set -eu
+
+payload_sha256='@PAYLOAD_SHA256@'
+binary_sha256='@BINARY_SHA256@'
+
+fail() {
+    echo "yap: self-contained launcher: $*" >&2
+    exit 70
+}
+
+checksum() {
+    shasum -a 256 "$1" | awk '{print $1}'
+}
+
+valid_installation() {
+    installation=$1
+    [ ! -L "$installation" ] || return 1
+    [ -x "$installation/yap" ] || return 1
+    [ -d "$installation/yap_yap.bundle/SpeakerModels" ] || return 1
+    [ -f "$installation/.ready" ] || return 1
+    [ "$(sed -n '1p' "$installation/.ready")" = "$payload_sha256" ] || return 1
+    [ "$(checksum "$installation/yap")" = "$binary_sha256" ] || return 1
+    (
+        cd "$installation/yap_yap.bundle/SpeakerModels"
+        shasum -a 256 -c SHA256SUMS >/dev/null 2>&1
+    ) || return 1
+}
+
+cache_parent=${YAP_SELF_CONTAINED_CACHE_DIR:-${TMPDIR:-/tmp}/yap-self-contained-$(id -u)}
+[ ! -L "$cache_parent" ] || fail "cache directory must not be a symbolic link: $cache_parent"
+mkdir -p "$cache_parent" || fail "cannot create cache directory: $cache_parent"
+[ "$(stat -f '%u' "$cache_parent")" = "$(id -u)" ] || fail "cache directory is owned by another user: $cache_parent"
+chmod 700 "$cache_parent" || fail "cannot secure cache directory: $cache_parent"
+
+installation="$cache_parent/$payload_sha256"
+lock="$cache_parent/$payload_sha256.lock"
+
+if ! valid_installation "$installation"; then
+    acquired_lock=false
+    attempts=0
+    while [ "$acquired_lock" = false ]; do
+        if mkdir "$lock" 2>/dev/null; then
+            printf '%s\n' "$$" > "$lock/pid"
+            acquired_lock=true
+            break
+        fi
+        if valid_installation "$installation"; then
+            break
+        fi
+        lock_pid=$(sed -n '1p' "$lock/pid" 2>/dev/null || true)
+        if [ -n "$lock_pid" ] && ! kill -0 "$lock_pid" 2>/dev/null; then
+            rm -rf "$lock"
+            continue
+        fi
+        attempts=$((attempts + 1))
+        [ "$attempts" -lt 300 ] || fail "timed out waiting for another extraction"
+        sleep 0.1
+    done
+
+    if [ "$acquired_lock" = true ]; then
+        staging=$(mktemp -d "$cache_parent/.extract.XXXXXX") || fail "cannot create extraction directory"
+        cleanup() {
+            rm -rf "$staging" "$lock"
+        }
+        trap cleanup EXIT HUP INT TERM
+
+        payload_line=$(awk '/^__YAP_PAYLOAD_BELOW__$/ { print NR + 1; exit }' "$0")
+        [ -n "$payload_line" ] || fail "embedded payload marker is missing"
+        tail -n +"$payload_line" "$0" > "$staging/payload.tar.gz"
+        [ "$(checksum "$staging/payload.tar.gz")" = "$payload_sha256" ] || fail "embedded payload checksum failed"
+
+        tar -xzf "$staging/payload.tar.gz" -C "$staging" || fail "cannot extract embedded payload"
+        rm "$staging/payload.tar.gz"
+        [ -x "$staging/yap" ] || fail "embedded executable is missing"
+        [ -d "$staging/yap_yap.bundle/SpeakerModels" ] || fail "embedded resource bundle is missing"
+        printf '%s\n' "$payload_sha256" > "$staging/.ready"
+
+        if [ -e "$installation" ] || [ -L "$installation" ]; then
+            rm -rf "$installation"
+        fi
+        mv "$staging" "$installation" || fail "cannot install extracted payload"
+        staging=''
+        rm -rf "$lock"
+        trap - EXIT HUP INT TERM
+    fi
+fi
+
+valid_installation "$installation" || fail "cached payload verification failed"
+exec "$installation/yap" "$@"

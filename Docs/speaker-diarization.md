@@ -19,6 +19,7 @@ Measurements below are from an Apple Silicon development build on 2026-08-29. Re
 | Bundled W8A16 model payload | 11,243,231 bytes (10.7 MiB) | sum of the selected segmenter, embedder, and PLDA files |
 | Universal release executable | 12,920,016 bytes (12.3 MiB) | `stat -f %z` after combining arm64 and x86_64 builds |
 | Release archive, including models | 13,292,143 bytes (12.7 MiB) | `tar.gz` size |
+| Self-contained executable, including models | 13,295,614 bytes (12.7 MiB) | shell launcher plus the verified release archive payload |
 | 73.9-second NASA MP4 runtime | 6.44 s | packaged universal release; models bundled |
 | 73.9-second NASA MP4 peak RSS | 457,474,048 bytes (436.3 MiB) | `/usr/bin/time -l` around packaged release |
 
